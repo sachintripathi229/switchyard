@@ -1,0 +1,21 @@
+# One API process plus two independent delivery workers sharing the same SQLite database (WAL mode).
+services:
+  api:
+    build: .
+    ports: ["4000:4000"]
+    environment:
+      PUBLIC_URL: http://localhost:4000
+      WORKER_ENABLED: "false"
+      SINK_ENABLED: "true"
+      ALLOW_PRIVATE_DESTINATIONS: "true"
+    volumes: [data:/data]
+  worker:
+    build: .
+    command: ["node", "server/dist/worker.js"]
+    deploy:
+      replicas: 2
+    environment:
+      ALLOW_PRIVATE_DESTINATIONS: "true"
+    volumes: [data:/data]
+volumes:
+  data:
