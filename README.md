@@ -254,6 +254,13 @@ GitHub Actions runs type-checking, lint, tests and the production build on every
 
 ## Deployment
 
+**One click, free:** [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sachintripathi229/switchyard)
+
+`render.yaml` sets up a free Render web service that builds the app and serves it over HTTPS at `https://<name>.onrender.com`.
+The public URL is detected automatically. Free instances sleep after 15 idle minutes (the first visit after that takes about a
+minute to wake), and their disk is wiped on restart, so `SEED_ON_START=true` recreates the demo account on every boot.
+
+
 The app is a single Node process plus a SQLite file, so any free host with a persistent disk works. A multi-stage `Dockerfile`
 and a `docker-compose.yml` (one API and two workers sharing a volume) are included. Behind HTTPS, set `NODE_ENV=production` so
 session cookies are `Secure`, the SSRF guard is on, and the test receiver is off.

@@ -39,6 +39,7 @@ export interface Config {
   sessionTtlMs: number;
   maxBodyBytes: number;
   sinkEnabled: boolean;
+  seedOnStart: boolean;
 }
 
 export function loadConfig(overrides: Partial<Config> = {}): Config {
@@ -48,7 +49,8 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     env,
     port,
     host: process.env.HOST ?? "0.0.0.0",
-    publicUrl: (process.env.PUBLIC_URL ?? `http://localhost:${port}`).replace(/\/$/, ""),
+    // RENDER_EXTERNAL_URL is set automatically on Render, so the public link works with zero config there.
+    publicUrl: (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).replace(/\/$/, ""),
     databasePath: process.env.DATABASE_PATH === ":memory:" ? ":memory:" : resolve(process.env.DATABASE_PATH ?? fileURLToPath(new URL("../data/switchyard.db", import.meta.url))),
     webDist: resolve(process.env.WEB_DIST ?? fileURLToPath(new URL("../../web/dist", import.meta.url))),
     workerEnabled: bool("WORKER_ENABLED", true),
@@ -63,6 +65,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     sessionTtlMs: int("SESSION_TTL_HOURS", 24 * 14) * 3_600_000,
     maxBodyBytes: int("MAX_BODY_BYTES", 1_048_576),
     sinkEnabled: bool("SINK_ENABLED", env !== "production"),
+    seedOnStart: bool("SEED_ON_START", false),
   };
   return { ...base, ...overrides };
 }

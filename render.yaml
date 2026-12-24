@@ -1,0 +1,22 @@
+# One-click deploy on Render's free plan: https://render.com/deploy
+# Free web services sleep after 15 idle minutes and their disk is wiped on restart,
+# so SEED_ON_START rebuilds the demo account each boot.
+services:
+  - type: web
+    name: switchyard
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SEED_ON_START
+        value: "true"
+      - key: SINK_ENABLED
+        value: "true"
+      - key: DATABASE_PATH
+        value: /tmp/switchyard.db
